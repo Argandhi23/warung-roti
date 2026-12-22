@@ -1,0 +1,23 @@
+# Dependencies
+node_modules
+.pnp
+.pnp.js
+
+# Build
+dist
+dist-ssr
+*.local
+.vercel
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Logs & Editor
+npm-debug.log*
+pnpm-debug.log*
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
