@@ -12,6 +12,9 @@ export default defineConfig({
           if (id.includes('@supabase/supabase-js')) {
             return 'supabase';
           }
+          if (id.includes('node_modules/gsap') || id.includes('node_modules/lenis')) {
+            return 'motion';
+          }
           if (id.includes('node_modules/react') || id.includes('node_modules/react-dom')) {
             return 'react-vendor';
           }

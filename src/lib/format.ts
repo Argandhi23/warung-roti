@@ -10,8 +10,39 @@ export function formatRupiah(amount: number): string {
   return idrFormatter.format(amount).replace(/\u00a0/g, ' ');
 }
 
+export function formatPercent(ratio: number): string {
+  if (!Number.isFinite(ratio)) return '0%';
+  return `${(ratio * 100).toFixed(1).replace('.', ',')}%`;
+}
+
+export function getTodayIsoDate(): string {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export function formatShortDateId(isoDate: string): string {
+  if (!isoDate) return '-';
+  const parts = isoDate.slice(0, 10).split('-').map(Number);
+  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return isoDate;
+  const date = new Date(parts[0], parts[1] - 1, parts[2]);
+  return new Intl.DateTimeFormat('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  }).format(date);
+}
+
+export function generateRecordCode(saleDate: string): string {
+  const compact = saleDate.replace(/-/g, '').slice(0, 8) || getTodayIsoDate().replace(/-/g, '');
+  const rand = Math.floor(1000 + Math.random() * 9000);
+  return `WR-${compact}-${rand}`;
+}
+
 /**
- * Compact sticker price format for chunky Climate Crisis stickers (e.g. 6000 -> "6K", 7500 -> "7,5K").
+ * Compact sticker price format for Bricolage Grotesque stickers (e.g. 6000 -> "6K", 7500 -> "7,5K").
  */
 export function formatStickerPrice(amount: number): string {
   if (amount <= 0) return 'WA';
@@ -54,6 +85,24 @@ export function normalizeWhatsAppNumber(raw: string): string {
 
 export function isValidWhatsAppNumber(digits: string): boolean {
   return /^[0-9]{8,16}$/.test(digits);
+}
+
+/**
+ * Validates that an image URL is either a safe local path (/images/...) or an HTTPS URL.
+ * Rejects javascript:, data:text/html, or malformed schemes.
+ */
+export function isSafeImageUrl(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed) return true;
+  if (trimmed.startsWith('/')) {
+    return !trimmed.startsWith('//') && !trimmed.includes('..');
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
 }
 
 export function formatPhoneDisplay(raw: string): string {

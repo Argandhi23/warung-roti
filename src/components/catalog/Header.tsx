@@ -76,7 +76,7 @@ export function Header({ settings, cartCount, onOpenCart }: HeaderProps) {
               className="h-full w-full object-contain mix-blend-multiply"
             />
           </span>
-          <span className="cr-display whitespace-nowrap text-[11px] tracking-tight text-ink sm:text-[15px]">
+          <span className="cr-display whitespace-nowrap text-[14px] tracking-[-0.025em] text-ink sm:text-[18px]">
             {settings.store_name}
           </span>
           <span

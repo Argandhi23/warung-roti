@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'r
 import { ArrowUpRight, ImagePlus, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '../../lib/supabase';
-import { isValidWhatsAppNumber, normalizeWhatsAppNumber } from '../../lib/format';
+import { isSafeImageUrl, isValidWhatsAppNumber, normalizeWhatsAppNumber } from '../../lib/format';
 import { deleteCatalogImage, uploadCatalogImage } from '../../lib/imageUpload';
 import type { StoreSettings } from '../../types/database';
 
@@ -72,6 +72,10 @@ export function StoreSettingsForm({ settings, onReload }: StoreSettingsFormProps
     }
     if (!phoneValid) {
       toast.error('Nomor WhatsApp tidak valid (gunakan 8–16 digit, mis. 6281234567890).');
+      return;
+    }
+    if (!isSafeImageUrl(logoUrl)) {
+      toast.error('URL logo tidak valid (gunakan path lokal /images/... atau URL HTTPS).');
       return;
     }
 

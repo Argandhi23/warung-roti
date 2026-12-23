@@ -5,6 +5,7 @@ import { Minus, Plus } from 'lucide-react';
 import { formatRupiah, formatStickerPrice } from '../../lib/format';
 import { scrollToHash } from '../../hooks/useLenisScroll';
 import { useInView } from '../../hooks/useInView';
+import { SmartImage } from '../SmartImage';
 import { CurvedArrow, Sparks } from '../crumbo/Sparks';
 import type { Product, StoreSettings } from '../../types/database';
 
@@ -300,7 +301,7 @@ export function HeroBanner({
                   <button
                     type="button"
                     onClick={() => onInspectProduct(featuredProduct)}
-                    className="cr-display text-center text-[clamp(16px,2vw,28px)] leading-[0.95] text-ink transition-colors hover:text-leaf sm:text-left"
+                    className="cr-display text-center text-[clamp(18px,2.2vw,30px)] leading-[1.02] text-ink transition-colors hover:text-leaf sm:text-left"
                   >
                     {featuredProduct.name}
                   </button>
@@ -313,10 +314,12 @@ export function HeroBanner({
                   className="cr-art my-2.5 max-w-[126px] sm:my-4 sm:max-w-[230px]"
                 >
                   <span className="cr-art-blob cr-blob-spin" />
-                  <img
+                  <SmartImage
                     src={featuredProduct.image_url}
                     alt={featuredProduct.name}
-                    fetchPriority="high"
+                    priority
+                    width={240}
+                    height={240}
                     className="cr-art-photo"
                   />
                   <Sparks
@@ -387,7 +390,7 @@ export function HeroBanner({
           >
             {/* Oversized White Display Headline (z-[10] — sits BEHIND the zooming bread photo!) */}
             <div className="cr-fit-box relative z-[10] max-w-full min-[700px]:max-w-[64%]">
-              <h1 className="cr-display text-[clamp(38px,11vw,104px)] leading-[0.88] text-paper drop-shadow-[0_2px_0_rgba(10,19,23,0.06)] min-[700px]:text-[clamp(44px,7.2vw,104px)]">
+              <h1 className="cr-display text-[clamp(48px,13.5vw,122px)] leading-[0.88] tracking-[-0.04em] text-paper drop-shadow-[0_2px_0_rgba(10,19,23,0.06)] min-[700px]:text-[clamp(56px,8.4vw,126px)]">
                 <span className="hero-title-line block w-fit whitespace-nowrap">ROTI</span>
                 <span className="hero-title-line block w-fit whitespace-nowrap">HANGAT!</span>
               </h1>
@@ -397,10 +400,12 @@ export function HeroBanner({
             <div className="pointer-events-none relative z-[20] -mt-2 ml-auto w-[49%] max-w-[220px] min-[700px]:absolute min-[700px]:inset-y-0 min-[700px]:right-[5%] min-[700px]:mt-0 min-[700px]:flex min-[700px]:w-[30%] min-[700px]:max-w-[300px] min-[700px]:items-center">
               <div ref={mainArtRef} className="pointer-events-auto relative w-full">
                 <div className="relative aspect-[0.8] -rotate-[5deg] overflow-hidden rounded-[40%] shadow-[0_24px_50px_color-mix(in_oklab,var(--tangerine)_60%,transparent)]">
-                  <img
+                  <SmartImage
                     src="/images/editorial/hero-bread.jpg"
                     alt="Roti hangat Warung Roti baru keluar dari oven"
-                    fetchPriority="high"
+                    priority
+                    width={630}
+                    height={840}
                     className="h-full w-full object-cover"
                   />
                 </div>
@@ -497,9 +502,12 @@ export function HeroBanner({
                   title={item.name}
                   className="relative flex h-10 w-10 items-center justify-center rounded-[38%] bg-sky p-1 ring-2 ring-paper transition-transform duration-300 hover:z-10 hover:-translate-y-1 sm:h-14 sm:w-14"
                 >
-                  <img
+                  <SmartImage
                     src={item.image_url}
                     alt={item.name}
+                    thumb
+                    width={56}
+                    height={56}
                     className="h-full w-full rounded-full object-cover"
                   />
                 </span>
@@ -533,9 +541,11 @@ export function HeroBanner({
             </div>
 
             <div className="pointer-events-none absolute -right-[4%] bottom-0 h-[50%] w-[64%] overflow-hidden rounded-t-[40%] sm:h-[62%] sm:w-[56%]">
-              <img
+              <SmartImage
                 src="/images/editorial/snackbox.jpg"
                 alt="Pesanan snack box Warung Roti"
+                width={630}
+                height={840}
                 className="h-full w-full object-cover"
               />
             </div>

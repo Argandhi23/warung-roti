@@ -3,7 +3,7 @@ import { slugify } from './format';
 
 const MAX_INPUT_BYTES = 5 * 1024 * 1024; // 5 MB (matches bucket limit)
 const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
-const MAX_DIMENSION = 1000;
+const MAX_DIMENSION = 640;
 
 export interface UploadImageResult {
   publicUrl: string;
@@ -45,7 +45,7 @@ async function compressImage(file: File): Promise<{ blob: Blob; ext: string; mim
     ctx.drawImage(img, 0, 0, width, height);
 
     const webpBlob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, 'image/webp', 0.82),
+      canvas.toBlob(resolve, 'image/webp', 0.78),
     );
     if (webpBlob && webpBlob.type === 'image/webp') {
       return { blob: webpBlob, ext: 'webp', mime: 'image/webp' };

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
+import { SmartImage } from '../SmartImage';
 import type { StoreSettings } from '../../types/database';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -146,18 +147,18 @@ export function StorySection({ settings, totalProducts }: StorySectionProps) {
         >
           Kami uleni tiap pagi
           <span className="cr-inl -rotate-[5deg]">
-            <img
+            <SmartImage
               src="/images/editorial/gallery-dough.jpg"
               alt="Menguleni adonan roti segar"
-              loading="lazy"
+              className="h-full w-full object-cover"
             />
           </span>
           , panggang hangat tanpa pengawet, dan sajikan lembut
           <span className="cr-inl inl-r rotate-[6deg]">
-            <img
+            <SmartImage
               src="/images/editorial/gallery-butter.jpg"
               alt="Olesan mentega hangat di atas roti"
-              loading="lazy"
+              className="h-full w-full object-cover"
             />
           </span>
           — wangi mentega dan ramah di kantong.

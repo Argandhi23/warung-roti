@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, MessageCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { buildWhatsAppDirectUrl, formatPhoneDisplay } from '../../lib/format';
+import { SmartImage } from '../SmartImage';
 import { Sparks } from '../crumbo/Sparks';
 import type { StoreSettings } from '../../types/database';
 
@@ -117,10 +118,9 @@ export function ContactSection({ settings }: ContactSectionProps) {
               ref={photoRef}
               className="contact-store-photo relative w-[34%] max-w-[208px] shrink-0 aspect-[0.84]"
             >
-              <img
+              <SmartImage
                 src="/images/editorial/storefront.jpg"
                 alt={`Toko ${settings.store_name}`}
-                loading="lazy"
                 className="h-full w-full rotate-[6deg] rounded-[40%] object-cover shadow-[0_18px_36px_-14px_rgba(10,19,23,0.3)]"
               />
               <Sparks

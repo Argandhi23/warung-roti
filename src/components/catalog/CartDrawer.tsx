@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Drawer } from 'vaul';
 import { ArrowUpRight, MessageCircle, Minus, Plus, Trash2, X } from 'lucide-react';
 import { buildWhatsAppOrderUrl, formatRupiah } from '../../lib/format';
+import { SmartImage } from '../SmartImage';
 import type { ResolvedCartItem, StoreSettings } from '../../types/database';
 
 interface CartDrawerProps {
@@ -125,10 +126,13 @@ export function CartDrawer({
                       key={product.id}
                       className="flex items-center gap-3.5 rounded-[20px] bg-paper p-3.5"
                     >
-                      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[40%] bg-sky p-1">
-                        <img
+                      <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[40%] bg-sky p-1">
+                        <SmartImage
                           src={product.image_url}
                           alt={product.name}
+                          thumb
+                          width={56}
+                          height={56}
                           className="h-full w-full rounded-full object-cover"
                         />
                       </span>

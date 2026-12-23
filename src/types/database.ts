@@ -24,6 +24,56 @@ export interface Product {
   updated_at: string;
 }
 
+export interface ProductFinance {
+  product_id: number;
+  sku: string | null;
+  cost_price: number;
+  stock_qty: number;
+  min_stock: number;
+  unit: string;
+  notes: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AdminProduct extends Product {
+  sku: string | null;
+  cost_price: number;
+  stock_qty: number;
+  min_stock: number;
+  unit: string;
+  finance_notes: string;
+}
+
+export interface ProductionSale {
+  id: number;
+  sale_date: string;
+  product_id: number | null;
+  product_name: string;
+  category_name: string;
+  unit_price: number;
+  unit_cost: number;
+  produced_qty: number;
+  returned_qty: number;
+  sold_qty: number;
+  revenue: number;
+  notes: string;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ExpenseRecord {
+  id: number;
+  expense_date: string;
+  item_name: string;
+  amount: number;
+  notes: string;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface StoreSettings {
   id: number;
   store_name: string;

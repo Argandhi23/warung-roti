@@ -2,18 +2,20 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'r
 import * as Dialog from '@radix-ui/react-dialog';
 import { ImagePlus, Loader2, X } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
-import { slugify } from '../../lib/format';
+import { formatPercent, formatRupiah, isSafeImageUrl, slugify } from '../../lib/format';
 import { deleteCatalogImage, uploadCatalogImage } from '../../lib/imageUpload';
-import type { Category, Product } from '../../types/database';
+import type { AdminProduct, Category } from '../../types/database';
 
 interface ProductFormModalProps {
   open: boolean;
-  product: Product | null;
+  product: AdminProduct | null;
   categories: Category[];
   defaultSortOrder: number;
   onClose: () => void;
   onSaved: (message: string) => Promise<void>;
 }
+
+const UNIT_OPTIONS = ['pcs', 'bungkus', 'box', 'loyang'] as const;
 
 export function ProductFormModal({
   open,
@@ -30,7 +32,12 @@ export function ProductFormModal({
   const [slug, setSlug] = useState('');
   const [slugTouched, setSlugTouched] = useState(false);
   const [categoryId, setCategoryId] = useState<string>('');
-  const [price, setPrice] = useState('6000');
+  const [price, setPrice] = useState('3500');
+  const [costPrice, setCostPrice] = useState('2100');
+  const [sku, setSku] = useState('');
+  const [stockQty, setStockQty] = useState('20');
+  const [minStock, setMinStock] = useState('5');
+  const [unit, setUnit] = useState('pcs');
   const [description, setDescription] = useState('');
   const [badge, setBadge] = useState('');
   const [sortOrder, setSortOrder] = useState('1');
@@ -38,6 +45,7 @@ export function ProductFormModal({
   const [imagePath, setImagePath] = useState<string | null>(null);
   const [isAvailable, setIsAvailable] = useState(true);
   const [isActive, setIsActive] = useState(true);
+  const [financeNotes, setFinanceNotes] = useState('');
 
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -55,6 +63,11 @@ export function ProductFormModal({
       setSlugTouched(true);
       setCategoryId(product.category_id ? String(product.category_id) : '');
       setPrice(String(product.price));
+      setCostPrice(String(product.cost_price));
+      setSku(product.sku ?? '');
+      setStockQty(String(product.stock_qty));
+      setMinStock(String(product.min_stock));
+      setUnit(product.unit || 'pcs');
       setDescription(product.description);
       setBadge(product.badge ?? '');
       setSortOrder(String(product.sort_order));
@@ -62,12 +75,18 @@ export function ProductFormModal({
       setImagePath(product.image_path);
       setIsAvailable(product.is_available);
       setIsActive(product.is_active);
+      setFinanceNotes(product.finance_notes ?? '');
     } else {
       setName('');
       setSlug('');
       setSlugTouched(false);
       setCategoryId(categories[0] ? String(categories[0].id) : '');
-      setPrice('6000');
+      setPrice('3500');
+      setCostPrice('2100');
+      setSku(`WR-${String(defaultSortOrder).padStart(3, '0')}`);
+      setStockQty('20');
+      setMinStock('5');
+      setUnit('pcs');
       setDescription('');
       setBadge('');
       setSortOrder(String(defaultSortOrder));
@@ -75,8 +94,14 @@ export function ProductFormModal({
       setImagePath(null);
       setIsAvailable(true);
       setIsActive(true);
+      setFinanceNotes('');
     }
   }, [open, product, categories, defaultSortOrder]);
+
+  const numericPrice = Math.max(0, Math.round(Number(price) || 0));
+  const numericCost = Math.max(0, Math.round(Number(costPrice) || 0));
+  const unitMargin = numericPrice - numericCost;
+  const marginRatio = numericPrice > 0 ? unitMargin / numericPrice : 0;
 
   async function handleCancel() {
     if (saving || uploading) return;
@@ -115,9 +140,18 @@ export function ProductFormModal({
       return;
     }
 
+    if (!isSafeImageUrl(imageUrl)) {
+      setError('URL foto harus berupa path lokal (/images/...) atau alamat HTTPS yang valid.');
+      return;
+    }
+
     const finalSlug = slugify(slug.trim() || trimmedName);
     const parsedPrice = Math.max(0, Math.round(Number(price) || 0));
+    const parsedCost = Math.max(0, Math.round(Number(costPrice) || 0));
+    const parsedStock = Math.max(0, Math.round(Number(stockQty) || 0));
+    const parsedMinStock = Math.max(0, Math.round(Number(minStock) || 0));
     const parsedSort = Math.round(Number(sortOrder) || 0);
+    const normalizedSku = sku.trim().toUpperCase() || null;
 
     setSaving(true);
     try {
@@ -135,6 +169,8 @@ export function ProductFormModal({
         is_active: isActive,
       };
 
+      let savedProductId: number;
+
       if (isEditing && product) {
         const { error: updateErr } = await supabase
           .from('products')
@@ -142,13 +178,35 @@ export function ProductFormModal({
           .eq('id', product.id);
         if (updateErr) throw updateErr;
 
+        savedProductId = product.id;
+
         if (product.image_path && product.image_path !== imagePath) {
           await deleteCatalogImage(product.image_path);
         }
       } else {
-        const { error: insertErr } = await supabase.from('products').insert(payload);
+        const { data: inserted, error: insertErr } = await supabase
+          .from('products')
+          .insert(payload)
+          .select('id')
+          .single();
         if (insertErr) throw insertErr;
+        savedProductId = inserted.id as number;
       }
+
+      const { error: financeErr } = await supabase.from('product_finances').upsert(
+        {
+          product_id: savedProductId,
+          sku: normalizedSku,
+          cost_price: parsedCost,
+          stock_qty: parsedStock,
+          min_stock: parsedMinStock,
+          unit: unit.trim() || 'pcs',
+          notes: financeNotes.trim(),
+        },
+        { onConflict: 'product_id' },
+      );
+
+      if (financeErr) throw financeErr;
 
       for (const path of newlyUploadedPaths.current) {
         if (path !== imagePath) {
@@ -157,12 +215,14 @@ export function ProductFormModal({
       }
       newlyUploadedPaths.current = [];
 
-      await onSaved(isEditing ? 'Produk diperbarui.' : 'Produk baru ditambahkan.');
+      await onSaved(isEditing ? 'Produk & data stok diperbarui.' : 'Produk baru ditambahkan.');
       onClose();
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Gagal menyimpan produk.';
       if (msg.includes('products_slug_key')) {
         setError('Slug produk sudah dipakai produk lain.');
+      } else if (msg.includes('product_finances_sku_unique_idx')) {
+        setError('Kode SKU sudah digunakan oleh produk lain.');
       } else {
         setError(msg);
       }
@@ -182,11 +242,11 @@ export function ProductFormModal({
         <Dialog.Overlay className="animate-overlay-in fixed inset-0 z-50 flex items-center justify-center bg-ink/55 p-4 backdrop-blur-[2px]">
           <Dialog.Content
             aria-describedby={undefined}
-            className="animate-dialog-in flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-[28px] bg-paper shadow-2xl focus:outline-none"
+            className="animate-dialog-in flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-[28px] bg-paper shadow-2xl focus:outline-none"
           >
             <div className="flex items-center justify-between bg-honey px-6 py-4">
               <Dialog.Title className="cr-display text-xl text-ink">
-                {isEditing ? 'Edit Produk' : 'Tambah Produk'}
+                {isEditing ? 'Edit Produk & Stok' : 'Tambah Produk Baru'}
               </Dialog.Title>
               <button
                 type="button"
@@ -201,7 +261,7 @@ export function ProductFormModal({
 
             <form
               onSubmit={(e) => void handleSubmit(e)}
-              className="flex-1 space-y-4 overflow-y-auto p-6"
+              className="flex-1 space-y-5 overflow-y-auto p-6"
             >
               {error && (
                 <div
@@ -268,6 +328,7 @@ export function ProductFormModal({
                 </div>
               </div>
 
+              {/* Basic Info */}
               <div className="grid gap-3.5 sm:grid-cols-2">
                 <div>
                   <label htmlFor="prod-name" className="block text-xs font-bold text-ink">
@@ -308,26 +369,129 @@ export function ProductFormModal({
                 </div>
               </div>
 
-              <div className="grid gap-3.5 sm:grid-cols-3">
-                <div>
-                  <label htmlFor="prod-price" className="block text-xs font-bold text-ink">
-                    Harga (Rp) *
-                  </label>
-                  <input
-                    id="prod-price"
-                    type="number"
-                    min={0}
-                    step={500}
-                    required
-                    value={price}
-                    onChange={(e) => setPrice(e.target.value)}
-                    className="mt-1.5 h-11 w-full rounded-[14px] bg-ground px-3.5 text-sm font-semibold tabular-nums text-ink focus:outline-none focus:ring-2 focus:ring-leaf"
-                  />
+              {/* Pricing, HPP & Live Margin Box */}
+              <div className="rounded-[20px] bg-ground/80 p-4">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-bold uppercase tracking-wider text-ink/70">
+                    Harga, Modal (HPP) &amp; Stok Internal
+                  </p>
+                  <span
+                    className={`rounded-full px-3 py-1 text-xs font-bold tabular-nums ${
+                      unitMargin < 0
+                        ? 'bg-red-100 text-red-800'
+                        : marginRatio < 0.2
+                          ? 'bg-honey text-ink'
+                          : 'bg-leaf text-honey'
+                    }`}
+                  >
+                    Laba: {formatRupiah(unitMargin)} ({formatPercent(marginRatio)})
+                  </span>
                 </div>
 
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <div>
+                    <label htmlFor="prod-price" className="block text-xs font-bold text-ink">
+                      Harga Jual (Rp) *
+                    </label>
+                    <input
+                      id="prod-price"
+                      type="number"
+                      min={0}
+                      step={500}
+                      required
+                      value={price}
+                      onChange={(e) => setPrice(e.target.value)}
+                      className="mt-1.5 h-11 w-full rounded-[14px] bg-paper px-3.5 text-sm font-bold tabular-nums text-ink focus:outline-none focus:ring-2 focus:ring-leaf"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="prod-cost" className="block text-xs font-bold text-ink">
+                      Harga Modal / HPP (Rp)
+                    </label>
+                    <input
+                      id="prod-cost"
+                      type="number"
+                      min={0}
+                      step={100}
+                      value={costPrice}
+                      onChange={(e) => setCostPrice(e.target.value)}
+                      className="mt-1.5 h-11 w-full rounded-[14px] bg-paper px-3.5 text-sm font-semibold tabular-nums text-ink focus:outline-none focus:ring-2 focus:ring-leaf"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="prod-sku" className="block text-xs font-bold text-ink">
+                      Kode SKU
+                    </label>
+                    <input
+                      id="prod-sku"
+                      type="text"
+                      maxLength={24}
+                      value={sku}
+                      onChange={(e) => setSku(e.target.value)}
+                      placeholder="WR-001"
+                      className="mt-1.5 h-11 w-full rounded-[14px] bg-paper px-3.5 font-mono text-xs font-semibold uppercase text-ink focus:outline-none focus:ring-2 focus:ring-leaf"
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                  <div>
+                    <label htmlFor="prod-stock" className="block text-xs font-bold text-ink">
+                      Stok Saat Ini
+                    </label>
+                    <input
+                      id="prod-stock"
+                      type="number"
+                      min={0}
+                      value={stockQty}
+                      onChange={(e) => setStockQty(e.target.value)}
+                      className="mt-1.5 h-11 w-full rounded-[14px] bg-paper px-3.5 text-sm font-bold tabular-nums text-ink focus:outline-none focus:ring-2 focus:ring-leaf"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="prod-min-stock" className="block text-xs font-bold text-ink">
+                      Batas Stok Menipis
+                    </label>
+                    <input
+                      id="prod-min-stock"
+                      type="number"
+                      min={0}
+                      value={minStock}
+                      onChange={(e) => setMinStock(e.target.value)}
+                      className="mt-1.5 h-11 w-full rounded-[14px] bg-paper px-3.5 text-sm font-semibold tabular-nums text-ink focus:outline-none focus:ring-2 focus:ring-leaf"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="prod-unit" className="block text-xs font-bold text-ink">
+                      Satuan
+                    </label>
+                    <select
+                      id="prod-unit"
+                      value={unit}
+                      onChange={(e) => setUnit(e.target.value)}
+                      className="mt-1.5 h-11 w-full rounded-[14px] bg-paper px-3.5 text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-leaf"
+                    >
+                      {UNIT_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <p className="mt-2.5 text-[11px] font-medium text-[var(--ink-soft)]">
+                  HPP, SKU, dan jumlah stok hanya terlihat di Panel Admin (tidak tampil ke pengunjung publik).
+                </p>
+              </div>
+
+              <div className="grid gap-3.5 sm:grid-cols-3">
                 <div>
                   <label htmlFor="prod-badge" className="block text-xs font-bold text-ink">
-                    Label Opsional
+                    Label Katalog
                   </label>
                   <input
                     id="prod-badge"
@@ -342,7 +506,7 @@ export function ProductFormModal({
 
                 <div>
                   <label htmlFor="prod-sort" className="block text-xs font-bold text-ink">
-                    Urutan
+                    Urutan Katalog
                   </label>
                   <input
                     id="prod-sort"
@@ -352,15 +516,32 @@ export function ProductFormModal({
                     className="mt-1.5 h-11 w-full rounded-[14px] bg-ground px-3.5 text-sm font-semibold tabular-nums text-ink focus:outline-none focus:ring-2 focus:ring-leaf"
                   />
                 </div>
+
+                <div>
+                  <label htmlFor="prod-slug" className="block text-xs font-bold text-ink">
+                    Slug Unik
+                  </label>
+                  <input
+                    id="prod-slug"
+                    type="text"
+                    required
+                    value={slug}
+                    onChange={(e) => {
+                      setSlugTouched(true);
+                      setSlug(e.target.value);
+                    }}
+                    className="mt-1.5 h-11 w-full rounded-[14px] bg-ground px-3.5 font-mono text-xs text-ink/75 focus:text-ink focus:outline-none focus:ring-2 focus:ring-leaf"
+                  />
+                </div>
               </div>
 
               <div>
                 <label htmlFor="prod-desc" className="block text-xs font-bold text-ink">
-                  Deskripsi Singkat
+                  Deskripsi Katalog
                 </label>
                 <textarea
                   id="prod-desc"
-                  rows={3}
+                  rows={2}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Jelaskan rasa, isian, atau topping roti..."
@@ -369,19 +550,16 @@ export function ProductFormModal({
               </div>
 
               <div>
-                <label htmlFor="prod-slug" className="block text-xs font-bold text-ink">
-                  Slug Unik
+                <label htmlFor="prod-notes" className="block text-xs font-bold text-ink">
+                  Catatan Internal Dapur <span className="font-normal text-ink/55">(opsional)</span>
                 </label>
                 <input
-                  id="prod-slug"
+                  id="prod-notes"
                   type="text"
-                  required
-                  value={slug}
-                  onChange={(e) => {
-                    setSlugTouched(true);
-                    setSlug(e.target.value);
-                  }}
-                  className="mt-1.5 h-10 w-full rounded-[14px] bg-ground px-3.5 font-mono text-xs text-ink/75 focus:text-ink focus:outline-none focus:ring-2 focus:ring-leaf"
+                  value={financeNotes}
+                  onChange={(e) => setFinanceNotes(e.target.value)}
+                  placeholder="Mis. 1 loyang jadi 12 pcs, bahan keju cheddar..."
+                  className="mt-1.5 h-10 w-full rounded-[14px] bg-ground px-3.5 text-xs font-medium text-ink placeholder:text-ink/45 focus:outline-none focus:ring-2 focus:ring-leaf"
                 />
               </div>
 
@@ -393,7 +571,7 @@ export function ProductFormModal({
                     onChange={(e) => setIsAvailable(e.target.checked)}
                     className="h-4 w-4 accent-leaf"
                   />
-                  <span>Stok Tersedia</span>
+                  <span>Stok Tersedia di Katalog</span>
                 </label>
 
                 <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-ink">
@@ -422,7 +600,7 @@ export function ProductFormModal({
                   className="cbtn cbtn--leaf h-11 px-6 text-sm disabled:opacity-60"
                 >
                   {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-                  <span>{saving ? 'Menyimpan...' : isEditing ? 'Simpan' : 'Tambah Produk'}</span>
+                  <span>{saving ? 'Menyimpan...' : isEditing ? 'Simpan Perubahan' : 'Tambah Produk'}</span>
                 </button>
               </div>
             </form>

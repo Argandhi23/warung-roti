@@ -66,7 +66,7 @@ export function Footer({ settings, onOpenCart }: FooterProps) {
         <div className="foot-word-box cr-fit-box flex items-center justify-center overflow-clip rounded-[var(--r-tile)] bg-leaf px-4 py-7 text-center sm:px-8 sm:py-10">
           <span
             ref={wordRef}
-            className="cr-display block w-full whitespace-nowrap text-[clamp(24px,8.2cqi,124px)] leading-[0.88] text-honey"
+            className="cr-display block w-full whitespace-nowrap text-[clamp(36px,12cqi,164px)] leading-[0.9] tracking-[-0.04em] text-honey"
           >
             {settings.store_name}
           </span>

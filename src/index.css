@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Climate Crisis", "Arial Black", sans-serif;
+  --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
   --font-hand: "Playpen Sans", cursive;
 
@@ -69,10 +69,10 @@
    ========================================================= */
 .cr-display {
   font-family: var(--font-display);
-  font-weight: 400;
-  text-transform: uppercase;
-  line-height: 0.92;
-  letter-spacing: -0.01em;
+  font-weight: 800;
+  font-optical-sizing: auto;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
 }
 
 .cr-hand {
@@ -83,11 +83,11 @@
 
 .cr-h2 {
   font-family: var(--font-display);
-  font-weight: 400;
-  text-transform: uppercase;
-  font-size: clamp(32px, 5vw, 76px);
-  line-height: 0.92;
-  letter-spacing: -0.01em;
+  font-weight: 800;
+  font-optical-sizing: auto;
+  font-size: clamp(34px, 5.2vw, 76px);
+  line-height: 0.96;
+  letter-spacing: -0.035em;
 }
 
 .cr-fit-box {

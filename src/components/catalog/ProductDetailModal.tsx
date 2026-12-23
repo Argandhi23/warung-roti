@@ -1,6 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { Minus, Plus, X } from 'lucide-react';
 import { formatRupiah, formatStickerPrice } from '../../lib/format';
+import { SmartImage } from '../SmartImage';
 import { Sparks } from '../crumbo/Sparks';
 import type { Product } from '../../types/database';
 
@@ -41,17 +42,13 @@ export function ProductDetailModal({
                 <div className="tone-white flex items-center justify-center rounded-[22px] bg-ground p-6">
                   <div className="cr-art max-w-[230px]">
                     <span className="cr-art-blob bg-sky" />
-                    {product.image_url ? (
-                      <img
-                        src={product.image_url}
-                        alt={product.name}
-                        className="cr-art-photo"
-                      />
-                    ) : (
-                      <span className="cr-art-photo flex items-center justify-center bg-paper text-xs font-semibold text-ink/60">
-                        No Foto
-                      </span>
-                    )}
+                    <SmartImage
+                      src={product.image_url}
+                      alt={product.name}
+                      width={240}
+                      height={240}
+                      className="cr-art-photo"
+                    />
                     <Sparks className="absolute -top-2 -right-3 h-8 w-8" color="var(--honey)" />
                     {showPrice && !unavailable && (
                       <span className="cr-sticker right-[-4%] bottom-[2%] px-4 py-2">

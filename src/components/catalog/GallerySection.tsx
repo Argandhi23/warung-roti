@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SmartImage } from '../SmartImage';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -177,46 +178,41 @@ export function GallerySection() {
       >
         <div className="gal-grid relative mx-auto w-full max-w-[1440px]">
           <figure className="gp-a gal-photo-a relative z-[2] overflow-hidden rounded-[var(--r-tile)] bg-paper">
-            <img
+            <SmartImage
               src="/images/editorial/gallery-counter.jpg"
               alt="Etalase kayu penuh roti hangat Warung Roti"
-              loading="lazy"
               className="h-full w-full object-cover"
             />
           </figure>
 
           <figure className="gp-b gal-photo-b relative z-[2] overflow-hidden rounded-[var(--r-tile)] bg-paper">
-            <img
+            <SmartImage
               src="/images/editorial/gallery-dough.jpg"
               alt="Adonan roti lembut diuleni setiap pagi"
-              loading="lazy"
               className="h-full w-full object-cover"
             />
           </figure>
 
           <figure className="gp-c gal-photo-c relative z-[2] overflow-hidden rounded-[var(--r-tile)] bg-paper">
-            <img
+            <SmartImage
               src="/images/editorial/gallery-oven.jpg"
               alt="Loyang roti keju dan coklat baru keluar dari oven"
-              loading="lazy"
               className="h-full w-full object-cover"
             />
           </figure>
 
           <figure className="gp-d gal-photo-d relative z-[2] overflow-hidden rounded-[var(--r-tile)] bg-paper">
-            <img
+            <SmartImage
               src="/images/editorial/gallery-butter.jpg"
               alt="Olesan mentega hangat di atas roti keju"
-              loading="lazy"
               className="h-full w-full object-cover"
             />
           </figure>
 
           <figure className="gp-e gal-photo-e relative z-[2] overflow-hidden rounded-[var(--r-tile)] bg-paper">
-            <img
+            <SmartImage
               src="/images/editorial/snackbox.jpg"
               alt="Pengemasan kotak roti untuk pesanan keluarga"
-              loading="lazy"
               className="h-full w-full object-cover"
             />
           </figure>

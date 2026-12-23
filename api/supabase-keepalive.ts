@@ -8,9 +8,10 @@ export const POST = handleSchedule(async (metadata) => {
     throw new Error('Missing VITE_SUPABASE_URL or VITE_SUPABASE_PUBLISHABLE_KEY');
   }
 
-  const endpoint = `${supabaseUrl}/rest/v1/store_settings?select=id,updated_at&limit=1`;
+  const endpoint = `${supabaseUrl}/rest/v1/store_settings?select=id&limit=1`;
   const response = await fetch(endpoint, {
     method: 'GET',
+    signal: AbortSignal.timeout(8000),
     headers: {
       apikey: supabaseKey,
       Authorization: `Bearer ${supabaseKey}`,
@@ -19,8 +20,7 @@ export const POST = handleSchedule(async (metadata) => {
   });
 
   if (!response.ok) {
-    const body = await response.text().catch(() => '');
-    throw new Error(`Supabase keep-alive failed (${response.status}): ${body.slice(0, 200)}`);
+    throw new Error(`Supabase keep-alive failed with HTTP ${response.status}`);
   }
 
   const rows = (await response.json()) as unknown[];

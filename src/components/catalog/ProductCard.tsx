@@ -1,5 +1,6 @@
 import { Minus, Plus } from 'lucide-react';
 import { formatStickerPrice } from '../../lib/format';
+import { SmartImage } from '../SmartImage';
 import { Sparks } from '../crumbo/Sparks';
 import type { Product } from '../../types/database';
 
@@ -44,19 +45,14 @@ export function ProductCard({
       >
         <span className="cr-art-blob" data-spin="0.05" />
 
-        {product.image_url ? (
-          <img
-            src={product.image_url}
-            alt={product.name}
-            loading={priority ? 'eager' : 'lazy'}
-            decoding="async"
-            className={`cr-art-photo ${unavailable ? 'grayscale opacity-70' : ''}`}
-          />
-        ) : (
-          <span className="cr-art-photo flex items-center justify-center bg-ground text-xs font-semibold text-ink/60">
-            No Foto
-          </span>
-        )}
+        <SmartImage
+          src={product.image_url}
+          alt={product.name}
+          priority={priority}
+          width={240}
+          height={240}
+          className={`cr-art-photo ${unavailable ? 'grayscale opacity-70' : ''}`}
+        />
 
         <Sparks className="absolute -top-2 -right-3 h-7 w-7 sm:h-8 sm:w-8" />
 
@@ -89,7 +85,7 @@ export function ProductCard({
         </div>
 
         <button type="button" onClick={onInspect} className="mt-1 text-left">
-          <h3 className="cr-display text-[clamp(18px,2vw,26px)] leading-[0.95] text-ink transition-colors hover:text-leaf">
+          <h3 className="cr-display text-[clamp(20px,2.2vw,28px)] leading-[1.04] text-ink transition-colors hover:text-leaf">
             {product.name}
           </h3>
         </button>
